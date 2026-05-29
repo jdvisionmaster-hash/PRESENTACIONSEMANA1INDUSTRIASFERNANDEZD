@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding Estratégico · Industrias Fernández D.</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #1E3A5F;
+    --azul-medio: #2D5080;
+    --dorado: #B8953F;
+    --dorado-claro: #D4AF5A;
+    --gris-acero: #8A9BA8;
+    --gris-claro: #F4F6F8;
+    --negro: #111827;
+    --blanco: #FFFFFF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1b2e; font-family: 'DM Sans', sans-serif; }
+
+  /* SLIDE CONTAINER */
+  .deck { width: 100%; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease;
+    overflow: hidden;
+  }
+  .slide.active { opacity: 1; pointer-events: all; }
+
+  /* NAVIGATION */
+  .nav {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 16px; z-index: 100;
+    background: rgba(30,58,95,0.85); backdrop-filter: blur(10px);
+    border: 1px solid rgba(184,149,63,0.3); border-radius: 50px;
+    padding: 10px 24px;
+  }
+  .nav button {
+    background: none; border: none; cursor: pointer;
+    color: var(--dorado-claro); font-size: 20px; padding: 4px 8px;
+    transition: color 0.2s; font-family: inherit;
+  }
+  .nav button:hover { color: var(--blanco); }
+  .nav button:disabled { color: rgba(184,149,63,0.3); cursor: default; }
+  .slide-counter { color: var(--gris-acero); font-size: 13px; font-family: 'DM Sans', sans-serif; min-width: 60px; text-align: center; }
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--dorado), var(--dorado-claro));
+    transition: width 0.4s ease; z-index: 200;
+  }
+
+  /* LOGO HEADER (small, top-right in most slides) */
+  .slide-logo {
+    position: absolute; top: 24px; right: 32px;
+    width: 64px; opacity: 0.9; z-index: 10;
+  }
+
+  /* SECTION BADGE */
+  .badge {
+    display: inline-block;
+    background: var(--dorado); color: var(--blanco);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 14px; border-radius: 20px; margin-bottom: 12px;
+  }
+  .badge.blue { background: var(--azul-medio); }
+  .badge.outline { background: transparent; border: 1px solid var(--dorado); color: var(--dorado); }
+
+  /* GOLD LINE */
+  .gold-line { width: 48px; height: 3px; background: var(--dorado); margin: 12px 0 20px 0; }
+  .gold-line.center { margin: 12px auto 20px auto; }
+
+  /* HEADINGS */
+  h1, h2, h3, h4 { font-family: 'Barlow Condensed', sans-serif; }
+  h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 800; line-height: 1; }
+  h2 { font-size: clamp(28px, 4vw, 48px); font-weight: 700; line-height: 1.1; }
+  h3 { font-size: clamp(18px, 2.5vw, 28px); font-weight: 600; }
+  h4 { font-size: 15px; font-weight: 600; letter-spacing: 0.5px; }
+  p { font-size: 14px; line-height: 1.65; }
+
+  /* GRID UTILS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+
+  /* CARD */
+  .card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 20px;
+  }
+  .card.gold-border { border-top: 3px solid var(--dorado); }
+  .card.light { background: var(--gris-claro); border: 1px solid #e0e5ea; }
+  .card.dark { background: rgba(30,58,95,0.6); border: 1px solid rgba(184,149,63,0.2); }
+
+  /* STAT BOX */
+  .stat-box {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(184,149,63,0.25);
+    border-radius: 12px; padding: 20px 16px; text-align: center;
+  }
+  .stat-number { font-family: 'Barlow Condensed', sans-serif; font-size: 42px; font-weight: 800; color: var(--dorado-claro); line-height: 1; }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gris-acero); margin-top: 6px; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: var(--azul); color: var(--dorado-claro); font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 10px 12px; text-align: left; }
+  td { padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+  tr:hover td { background: rgba(184,149,63,0.06); }
+
+  /* STEP */
+  .step { display: flex; align-items: flex-start; gap: 16px; }
+  .step-num {
+    min-width: 36px; height: 36px; border-radius: 50%;
+    background: var(--dorado); color: var(--blanco);
+    font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* TAG */
+  .tag { display: inline-block; background: rgba(184,149,63,0.15); border: 1px solid rgba(184,149,63,0.3); color: var(--dorado-claro); font-size: 11px; padding: 3px 10px; border-radius: 20px; margin: 3px; }
+  .tag.red { background: rgba(220,38,38,0.15); border-color: rgba(220,38,38,0.3); color: #f87171; }
+  .tag.green { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.3); color: #4ade80; }
+  .tag.blue { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: #93c5fd; }
+
+  /* MESH PATTERN OVERLAY */
+  .mesh-bg {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.04;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 18px, rgba(184,149,63,0.8) 18px, rgba(184,149,63,0.8) 19px),
+                      repeating-linear-gradient(90deg, transparent, transparent 18px, rgba(184,149,63,0.8) 18px, rgba(184,149,63,0.8) 19px);
+  }
+
+  /* SCROLL WITHIN SLIDE */
+  .scroll-content { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+  .scroll-content::-webkit-scrollbar { width: 4px; }
+  .scroll-content::-webkit-scrollbar-track { background: transparent; }
+  .scroll-content::-webkit-scrollbar-thumb { background: var(--dorado); border-radius: 2px; }
+
+  /* ==================== SLIDE SPECIFIC ==================== */
+
+  /* SLIDE 1: PORTADA */
+  #s1 {
+    background: linear-gradient(135deg, #0a1628 0%, #1E3A5F 50%, #0f2240 100%);
+    align-items: center; justify-content: center; text-align: center;
+  }
+  #s1 .mesh-bg { opacity: 0.06; }
+  #s1 .logo-hero { width: clamp(120px, 18vw, 180px); margin-bottom: 32px; filter: drop-shadow(0 8px 32px rgba(184,149,63,0.3)); }
+  #s1 .agency-tag { color: var(--gris-acero); font-size: 13px; margin-bottom: 8px; letter-spacing: 2px; text-transform: uppercase; }
+  #s1 h1 { color: var(--blanco); font-size: clamp(48px, 7vw, 80px); margin-bottom: 8px; }
+  #s1 .subtitle { color: var(--dorado-claro); font-size: clamp(20px, 3vw, 32px); font-family: 'Barlow Condensed', sans-serif; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 40px; }
+  #s1 .date-line { color: var(--gris-acero); font-size: 13px; margin-top: 16px; }
+  #s1 .bottom-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--dorado), var(--dorado-claro), var(--dorado)); }
+
+  /* SLIDE 2: ÍNDICE */
+  #s2 { background: #0d1b2e; }
+  .module-card {
+    background: rgba(30,58,95,0.4); border: 1px solid rgba(184,149,63,0.2);
+    border-left: 4px solid var(--dorado); border-radius: 12px;
+    padding: 20px 24px; display: flex; align-items: center; gap: 20px;
+    transition: background 0.2s;
+  }
+  .module-num { font-family: 'Barlow Condensed', sans-serif; font-size: 48px; font-weight: 800; color: rgba(184,149,63,0.25); line-height: 1; min-width: 60px; }
+
+  /* SLIDES WITH DARK BG */
+  .slide-dark { background: #0d1b2e; color: var(--blanco); }
+  .slide-content { padding: 48px 56px 80px; flex: 1; }
+
+  /* VALOR CARD */
+  .valor-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  .valor-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dorado); margin-top: 5px; flex-shrink: 0; }
+
+  /* AVATAR CARD */
+  .avatar-card {
+    background: rgba(30,58,95,0.5); border: 1px solid rgba(184,149,63,0.2);
+    border-radius: 16px; padding: 24px; position: relative; overflow: hidden;
+  }
+  .avatar-letter {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--dorado); color: var(--blanco);
+    font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+  }
+  .avatar-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--dorado); font-weight: 600; margin-bottom: 4px; }
+  .pilar-card {
+    background: rgba(30,58,95,0.5); border: 1px solid rgba(184,149,63,0.2);
+    border-top: 3px solid var(--dorado); border-radius: 12px; padding: 20px;
+  }
+  .pilar-icon { font-size: 28px; margin-bottom: 8px; }
+
+  /* COMPETITOR */
+  .comp-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; }
+  .comp-type { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; padding: 2px 10px; border-radius: 20px; font-weight: 700; margin-bottom: 10px; display: inline-block; }
+  .comp-directa { background: rgba(220,38,38,0.2); color: #f87171; }
+  .comp-indirecta { background: rgba(184,149,63,0.2); color: var(--dorado-claro); }
+  .comp-intl { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+  .foda-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .foda-item { padding: 10px 12px; border-radius: 8px; font-size: 12px; }
+  .foda-f { background: rgba(34,197,94,0.1); border-left: 3px solid #4ade80; }
+  .foda-d { background: rgba(239,68,68,0.1); border-left: 3px solid #f87171; }
+  .foda-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+
+  /* PILAR CONTENT */
+  .content-chip { background: rgba(184,149,63,0.1); border: 1px solid rgba(184,149,63,0.25); color: var(--dorado-claro); font-size: 11px; padding: 4px 10px; border-radius: 20px; display: inline-block; margin: 3px 2px; }
+
+  /* CHANNEL TABLE */
+  .ch-row { display: grid; grid-template-columns: 140px 1fr 1fr 80px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .ch-head { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--dorado); padding-bottom: 8px; border-bottom: 2px solid rgba(184,149,63,0.3); }
+
+  /* NEXT STEPS */
+  .step-card {
+    background: rgba(30,58,95,0.4); border: 1px solid rgba(184,149,63,0.15);
+    border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px;
+  }
+  .step-tag { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+  .tag-urgente { background: rgba(220,38,38,0.2); color: #f87171; }
+  .tag-pendiente { background: rgba(251,191,36,0.2); color: #fbbf24; }
+  .tag-curso { background: rgba(34,197,94,0.2); color: #4ade80; }
+  .tag-programar { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+  .tag-visita { background: rgba(14,165,233,0.2); color: #38bdf8; }
+
+  /* CIERRE */
+  #s_cierre {
+    background: linear-gradient(135deg, #0a1628 0%, #1E3A5F 60%, #0f2240 100%);
+    align-items: center; justify-content: center; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<div class="deck" id="deck">
+
+<!-- ===================== SLIDE 1: PORTADA ===================== -->
+<div class="slide active" id="s1">
+  <div class="mesh-bg"></div>
+  <img src="1.png" class="logo-hero" alt="Industrias Fernández D.">
+  <div class="agency-tag">JD Vision Agency · Onboarding Estratégico</div>
+  <h1 style="color:var(--blanco)">INDUSTRIAS<br><span style="color:var(--dorado)">FERNÁNDEZ D.</span></h1>
+  <div class="subtitle">Documento de Onboarding Estratégico</div>
+  <div class="gold-line center"></div>
+  <p style="color:var(--gris-acero); font-size:14px; max-width:480px; margin:0 auto">
+    Estrategia de Marketing de Contenidos &amp; Sitio Web<br>
+    Presentado a: <strong style="color:var(--blanco)">Claudia Fernández</strong>
+  </p>
+  <div class="date-line">Mayo 2026 · Bogotá, Colombia</div>
+  <div class="bottom-bar"></div>
+</div>
+
+<!-- ===================== SLIDE 2: ÍNDICE ===================== -->
+<div class="slide slide-dark" id="s2">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge">Agenda</div>
+    <h2 style="color:var(--blanco)">Lo que veremos hoy</h2>
+    <div class="gold-line"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:8px">
+      <div class="module-card">
+        <div class="module-num">01</div>
+        <div>
+          <h4 style="color:var(--dorado-claro); margin-bottom:4px">ONBOARDING DEL NEGOCIO</h4>
+          <p style="color:var(--gris-acero); font-size:13px">Historia, identidad, propuesta de valor, productos y proceso de fabricación</p>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-num">02</div>
+        <div>
+          <h4 style="color:var(--dorado-claro); margin-bottom:4px">ESTUDIO DE MERCADO</h4>
+          <p style="color:var(--gris-acero); font-size:13px">Análisis básico del sector y estudio avanzado de competencia (7 actores)</p>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-num">03</div>
+        <div>
+          <h4 style="color:var(--dorado-claro); margin-bottom:4px">AVATARES DE CLIENTE</h4>
+          <p style="color:var(--gris-acero); font-size:13px">Definición profunda de los 4 perfiles de cliente ideal</p>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-num">04</div>
+        <div>
+          <h4 style="color:var(--dorado-claro); margin-bottom:4px">MAPA DE NARRATIVAS</h4>
+          <p style="color:var(--gris-acero); font-size:13px">Pilares de contenido, canales recomendados y próximos pasos</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 3: HISTORIA ===================== -->
+<div class="slide slide-dark" id="s3">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge">Módulo 01 · Onboarding</div>
+    <h2 style="color:var(--blanco)">Historia &amp; Origen</h2>
+    <div class="gold-line"></div>
+    <div class="grid-4" style="margin-bottom:28px">
+      <div class="stat-box"><div class="stat-number">+23</div><div class="stat-label">Años en el mercado</div></div>
+      <div class="stat-box"><div class="stat-number">2003</div><div class="stat-label">Año de fundación</div></div>
+      <div class="stat-box"><div class="stat-number">4</div><div class="stat-label">Personas en el equipo</div></div>
+      <div class="stat-box"><div class="stat-number">1–4</div><div class="stat-label">Días de entrega</div></div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h4 style="color:var(--dorado); margin-bottom:8px">¿CÓMO NACIÓ LA EMPRESA?</h4>
+        <p style="color:rgba(255,255,255,0.8); margin-bottom:12px">Industrias Fernández D. nació como solución interna para GC Ingeniería, la empresa de instalaciones de gas de la familia Fernández, cuando consiguieron el contrato para gasificar un barrio completo en Bogotá.</p>
+        <p style="color:rgba(255,255,255,0.8); margin-bottom:12px">En ese momento solo existían <strong style="color:var(--dorado-claro)">dos proveedores</strong> en el mercado y sus tiempos de entrega rondaban los <strong style="color:var(--dorado-claro)">15 días</strong> — un cuello de botella crítico.</p>
+        <p style="color:rgba(255,255,255,0.8)">Germán Fernández aprendió el proceso, adquirió la maquinaria y en 2002–2003 arrancaron operaciones. <strong style="color:var(--dorado-claro)">23 años después</strong>, es una empresa manufacturera independiente que abastece a ferreterías, instaladoras y contratistas en Bogotá y la región.</p>
+      </div>
+      <div>
+        <h4 style="color:var(--dorado); margin-bottom:12px">LÍNEA DE TIEMPO</h4>
+        <div style="position:relative; padding-left:20px; border-left:2px solid rgba(184,149,63,0.3)">
+          <div style="margin-bottom:16px; position:relative">
+            <div style="position:absolute; left:-25px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--dorado)"></div>
+            <div style="font-family:'Barlow Condensed',sans-serif; color:var(--dorado-claro); font-size:16px; font-weight:700">2002–2003</div>
+            <p style="color:rgba(255,255,255,0.7); font-size:13px">Fundación. Primera maquinaria adquirida. Inicio de operaciones como solución interna de GC Ingeniería.</p>
+          </div>
+          <div style="margin-bottom:16px; position:relative">
+            <div style="position:absolute; left:-25px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--dorado)"></div>
+            <div style="font-family:'Barlow Condensed',sans-serif; color:var(--dorado-claro); font-size:16px; font-weight:700">2010s</div>
+            <p style="color:rgba(255,255,255,0.7); font-size:13px">Expansión a ferreterías y técnicos independientes. DIS Construcciones se convierte en cliente estratégico.</p>
+          </div>
+          <div style="margin-bottom:16px; position:relative">
+            <div style="position:absolute; left:-25px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--dorado)"></div>
+            <div style="font-family:'Barlow Condensed',sans-serif; color:var(--dorado-claro); font-size:16px; font-weight:700">2024</div>
+            <p style="color:rgba(255,255,255,0.7); font-size:13px">DIS Construcciones cancela contrato temporalmente pero lo renueva. Se inicia proceso de digitalización.</p>
+          </div>
+          <div style="position:relative">
+            <div style="position:absolute; left:-25px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--dorado-claro)"></div>
+            <div style="font-family:'Barlow Condensed',sans-serif; color:var(--dorado-claro); font-size:16px; font-weight:700">2026 →</div>
+            <p style="color:rgba(255,255,255,0.7); font-size:13px">Onboarding con JD Vision. Estrategia digital, página web y presencia en redes sociales.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 4: IDENTIDAD & VALORES ===================== -->
+<div class="slide slide-dark" id="s4">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge">Módulo 01 · Onboarding</div>
+    <h2 style="color:var(--blanco)">Identidad de Marca &amp; Valores</h2>
+    <div class="gold-line"></div>
+    <div class="grid-2">
+      <div>
+        <div class="card dark" style="margin-bottom:16px">
+          <h4 style="color:var(--dorado); margin-bottom:8px; font-size:11px; letter-spacing:2px; text-transform:uppercase">Declaración de Identidad</h4>
+          <p style="color:rgba(255,255,255,0.9); font-style:italic; line-height:1.7; font-size:14px">"Somos una industria metalmecánica colombiana especializada en la fabricación de cajas, nichos y rejillas para protección de medidores de gas natural. Atendemos el sector residencial, comercial e industrial con fabricación a medida, tiempos de entrega veloces y materiales de calidad certificada."</p>
+        </div>
+        <div class="grid-2" style="gap:12px">
+          <div class="card dark" style="text-align:center">
+            <h4 style="color:var(--dorado); margin-bottom:6px; font-size:12px">MISIÓN</h4>
+            <p style="color:rgba(255,255,255,0.75); font-size:12px">Fabricar y comercializar nichos y cajas metálicas garantizando precisión, durabilidad y entregas a tiempo.</p>
+          </div>
+          <div class="card dark" style="text-align:center">
+            <h4 style="color:var(--dorado); margin-bottom:6px; font-size:12px">VISIÓN</h4>
+            <p style="color:rgba(255,255,255,0.75); font-size:12px">Ser el fabricante #1 de soluciones metálicas para infraestructura de gas en Colombia antes de 2027.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h4 style="color:var(--dorado); font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:16px">Valores de la Empresa</h4>
+        <div class="valor-item"><div class="valor-dot"></div><div><strong style="color:var(--blanco)">Velocidad de respuesta</strong><br><span style="color:rgba(255,255,255,0.65); font-size:13px">Entrega en 1–4 días hábiles. Los más rápidos del mercado.</span></div></div>
+        <div class="valor-item"><div class="valor-dot"></div><div><strong style="color:var(--blanco)">Fabricación a medida</strong><br><span style="color:rgba(255,255,255,0.65); font-size:13px">Cualquier medida especial que el cliente necesite.</span></div></div>
+        <div class="valor-item"><div class="valor-dot"></div><div><strong style="color:var(--blanco)">Calidad certificada</strong><br><span style="color:rgba(255,255,255,0.65); font-size:13px">Lámina cold-rolled calibre 24 · JIS G 3141 SPCC-CD</span></div></div>
+        <div class="valor-item"><div class="valor-dot"></div><div><strong style="color:var(--blanco)">Atención personalizada</strong><br><span style="color:rgba(255,255,255,0.65); font-size:13px">Claudia atiende directamente — agilidad en cotización.</span></div></div>
+        <div class="valor-item"><div class="valor-dot"></div><div><strong style="color:var(--blanco)">Cumplimiento normativo</strong><br><span style="color:rgba(255,255,255,0.65); font-size:13px">Rejillas fabricadas según normativa vigente del sector gas.</span></div></div>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap">
+          <div style="display:flex; align-items:center; gap:8px"><div style="width:16px;height:16px;border-radius:3px;background:#1E3A5F;border:1px solid var(--dorado)"></div><span style="font-size:11px;color:var(--gris-acero)">#1E3A5F Azul Naval</span></div>
+          <div style="display:flex; align-items:center; gap:8px"><div style="width:16px;height:16px;border-radius:3px;background:#B8953F"></div><span style="font-size:11px;color:var(--gris-acero)">#B8953F Dorado</span></div>
+          <div style="display:flex; align-items:center; gap:8px"><div style="width:16px;height:16px;border-radius:3px;background:#8A9BA8;border:1px solid rgba(255,255,255,0.2)"></div><span style="font-size:11px;color:var(--gris-acero)">#8A9BA8 Gris Acero</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 5: PROPUESTA DE VALOR ===================== -->
+<div class="slide slide-dark" id="s5">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge">Módulo 01 · Onboarding</div>
+    <h2 style="color:var(--blanco)">Propuesta de Valor</h2>
+    <div class="gold-line"></div>
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="card gold-border" style="background:rgba(30,58,95,0.5)">
+        <div style="font-size:24px;margin-bottom:8px">🏭</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Fabricación Propia</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">No somos intermediarios. Fabricamos directamente — control total sobre calidad, tiempos y precios.</p>
+      </div>
+      <div class="card gold-border" style="background:rgba(30,58,95,0.5)">
+        <div style="font-size:24px;margin-bottom:8px">⚡</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Entrega Contrarreloj</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">Cajas pequeñas: 1–2 días. Medianas y grandes: máximo 4 días. <strong style="color:var(--dorado)">Ningún competidor iguala esta velocidad.</strong></p>
+      </div>
+      <div class="card gold-border" style="background:rgba(30,58,95,0.5)">
+        <div style="font-size:24px;margin-bottom:8px">📐</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">+12 Medidas Estándar</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">Stock permanente en todas las medidas estándar y fabricación especial a pedido en el mismo plazo.</p>
+      </div>
+      <div class="card gold-border" style="background:rgba(30,58,95,0.5)">
+        <div style="font-size:24px;margin-bottom:8px">🏅</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Calidad Certificada</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">Lámina cold-rolled cal. 24 · Norma JIS G 3141 SPCC-CD · Límite elasticidad 274.45 N/MM²</p>
+      </div>
+      <div class="card gold-border" style="background:rgba(30,58,95,0.5)">
+        <div style="font-size:24px;margin-bottom:8px">🎨</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Pintura Electrostática</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">Proceso con polvo electrostático y horno. Mayor adherencia y durabilidad vs. pintura convencional.</p>
+      </div>
+      <div class="card gold-border" style="background:rgba(30,58,95,0.5)">
+        <div style="font-size:24px;margin-bottom:8px">🔒</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Nichos Troquelados</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">Diseño con perforaciones de seguridad en lámina frontal y portacandado incluido en cada nicho.</p>
+      </div>
+      <div class="card gold-border" style="background:rgba(30,58,95,0.5)">
+        <div style="font-size:24px;margin-bottom:8px">💰</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Precios por Volumen</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">Descuentos especiales para ferreterías y mayoristas. Desde 1 caja hasta pedidos de gran escala.</p>
+      </div>
+      <div class="card gold-border" style="background:rgba(30,58,95,0.5)">
+        <div style="font-size:24px;margin-bottom:8px">🚚</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Entrega a Domicilio</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">Despacho propio para pedidos especiales y grandes volúmenes en Bogotá y área metropolitana.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 6: PRODUCTOS ===================== -->
+<div class="slide slide-dark" id="s6">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content scroll-content">
+    <div class="badge">Módulo 01 · Onboarding</div>
+    <h2 style="color:var(--blanco)">Productos &amp; Servicios</h2>
+    <div class="gold-line"></div>
+    <h4 style="color:var(--dorado); font-size:11px; letter-spacing:2px; margin-bottom:12px">NICHOS / CAJAS ESTÁNDAR PARA MEDIDORES DE GAS</h4>
+    <table style="margin-bottom:20px">
+      <thead><tr><th>Referencia</th><th>Medida (cm)</th><th>Contadores</th><th>Frente</th><th>Precio Ref.</th></tr></thead>
+      <tbody>
+        <tr><td>Nicho 37×37</td><td>37 × 37</td><td>1 medidor</td><td>Troquelado / Malla</td><td style="color:var(--dorado-claro)">Desde $40.000</td></tr>
+        <tr><td>Nicho 60×25</td><td>60 × 25</td><td>2 medidores</td><td>Troquelado</td><td style="color:var(--gris-acero)">Consultar</td></tr>
+        <tr><td>Nicho 60×40</td><td>60 × 40</td><td>2 medidores</td><td>Troquelado / Malla</td><td style="color:var(--gris-acero)">Consultar</td></tr>
+        <tr><td>Nicho 70×35</td><td>70 × 35</td><td>2–3 medidores</td><td>Troquelado / Malla</td><td style="color:var(--gris-acero)">Consultar</td></tr>
+        <tr><td>Nicho 85×40</td><td>85 × 40</td><td>3 medidores</td><td>Troquelado / Malla</td><td style="color:var(--dorado-claro)">Desde $90.000</td></tr>
+        <tr><td>Nicho 105×35</td><td>105 × 35</td><td>4 medidores</td><td>Troquelado / Malla</td><td style="color:var(--gris-acero)">Consultar</td></tr>
+        <tr><td>Nicho 140×35</td><td>140 × 35</td><td>5 medidores</td><td>Troquelado / Malla</td><td style="color:var(--gris-acero)">Consultar</td></tr>
+        <tr><td>Nicho 180×35</td><td>180 × 35</td><td>6+ medidores</td><td>Malla reforzada</td><td style="color:var(--gris-acero)">Consultar</td></tr>
+        <tr><td>Armarios (+24 cont.)</td><td>Especial</td><td>+24 medidores</td><td>Malla expandida</td><td style="color:var(--gris-acero)">Proyectos especiales</td></tr>
+      </tbody>
+    </table>
+    <h4 style="color:var(--dorado); font-size:11px; letter-spacing:2px; margin-bottom:12px">OTROS PRODUCTOS</h4>
+    <div class="grid-3" style="gap:12px">
+      <div class="card dark"><h4 style="color:var(--dorado-claro); font-size:13px; margin-bottom:4px">Rejas Metálicas</h4><p style="font-size:12px; color:rgba(255,255,255,0.65)">Rejas personalizadas para protección. Medidas estándar y especiales.</p></div>
+      <div class="card dark"><h4 style="color:var(--dorado-claro); font-size:13px; margin-bottom:4px">Rejillas de Ventilación</h4><p style="font-size:12px; color:rgba(255,255,255,0.65)">Fabricadas según normativa vigente del sector gas.</p></div>
+      <div class="card dark"><h4 style="color:var(--dorado-claro); font-size:13px; margin-bottom:4px">Accesorios de Gas</h4><p style="font-size:12px; color:rgba(255,255,255,0.65)">Válvulas, tubería pealpe y cobre, uniones, mangueras, soldadura.</p></div>
+    </div>
+    <p style="margin-top:12px; font-size:12px; color:var(--dorado-claro)">★ Fabricamos TODAS las medidas especiales. Precio calculado con aplicativo propio según dimensiones.</p>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 7: PROCESO ===================== -->
+<div class="slide slide-dark" id="s7">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge">Módulo 01 · Onboarding</div>
+    <h2 style="color:var(--blanco)">Proceso de Fabricación</h2>
+    <div class="gold-line"></div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:12px">
+        <div class="step"><div class="step-num">01</div><div><strong style="color:var(--blanco)">Corte y Doblado</strong><br><span style="color:rgba(255,255,255,0.65); font-size:12px">El cortador recibe la lámina y la corta y dobla según las medidas de la caja.</span></div></div>
+        <div class="step"><div class="step-num">02</div><div><strong style="color:var(--blanco)">Armado de Caja</strong><br><span style="color:rgba(255,255,255,0.65); font-size:12px">Se ensambla la estructura completa: base, laterales y tapa.</span></div></div>
+        <div class="step"><div class="step-num">03</div><div><strong style="color:var(--blanco)">Soldadura</strong><br><span style="color:rgba(255,255,255,0.65); font-size:12px">Se agregan portales, bisagras y portacandado. Para malla: refuerzo en varilla y ángulo.</span></div></div>
+        <div class="step"><div class="step-num">04</div><div><strong style="color:var(--blanco)">Desengrase &amp; Preparación</strong><br><span style="color:rgba(255,255,255,0.65); font-size:12px">La caja se lava y se aplica fosfatado para adherencia de la pintura.</span></div></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px">
+        <div class="step"><div class="step-num">05</div><div><strong style="color:var(--blanco)">Pintura Electrostática</strong><br><span style="color:rgba(255,255,255,0.65); font-size:12px">Pintura en polvo electrostático. Mayor uniformidad y durabilidad vs. pintura líquida.</span></div></div>
+        <div class="step"><div class="step-num">06</div><div><strong style="color:var(--blanco)">Horno de Curado</strong><br><span style="color:rgba(255,255,255,0.65); font-size:12px">La pintura se funde y cura en el horno (~2 horas). Luego se deja enfriar.</span></div></div>
+        <div class="step"><div class="step-num">07</div><div><strong style="color:var(--blanco)">Viniquelar &amp; Almacenamiento</strong><br><span style="color:rgba(255,255,255,0.65); font-size:12px">Acabado protector y almacenamiento organizado por medida y referencia.</span></div></div>
+        <div class="card dark" style="margin-top:8px">
+          <h4 style="color:var(--dorado); margin-bottom:8px; font-size:12px; text-transform:uppercase; letter-spacing:1px">Material Base</h4>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px">
+            <div><span style="color:var(--gris-acero)">Material:</span> <span style="color:var(--blanco)">Acero cold-rolled</span></div>
+            <div><span style="color:var(--gris-acero)">Calibre:</span> <span style="color:var(--blanco)">BWG 18 / Cal. 24</span></div>
+            <div><span style="color:var(--gris-acero)">Norma:</span> <span style="color:var(--blanco)">JIS G 3141 SPCC-CD</span></div>
+            <div><span style="color:var(--gris-acero)">Procedencia:</span> <span style="color:var(--blanco)">ACESCO / Agofer</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 8: MERCADO BÁSICO ===================== -->
+<div class="slide slide-dark" id="s8">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge blue">Módulo 02 · Estudio de Mercado</div>
+    <h2 style="color:var(--blanco)">Panorama del Mercado</h2>
+    <div class="gold-line"></div>
+    <div class="grid-2" style="margin-bottom:20px">
+      <div>
+        <h4 style="color:var(--dorado); margin-bottom:12px; font-size:11px; letter-spacing:2px; text-transform:uppercase">Contexto del Sector</h4>
+        <div class="card dark" style="margin-bottom:12px">
+          <p style="color:rgba(255,255,255,0.85); font-size:13px; line-height:1.7">El mercado de nichos y cajas para medidores de gas en Colombia está <strong style="color:var(--dorado-claro)">altamente concentrado en Bogotá</strong>, impulsado por la expansión de redes de gas natural de Banti (Gas Natural Fenosa) y los proyectos de gasificación masiva en zonas residenciales.</p>
+        </div>
+        <div class="grid-2" style="gap:12px">
+          <div class="stat-box"><div class="stat-number">250+</div><div class="stat-label">Firmas instaladoras activas (Banti)</div></div>
+          <div class="stat-box"><div class="stat-number">9</div><div class="stat-label">Firmas con financiación directa</div></div>
+        </div>
+      </div>
+      <div>
+        <h4 style="color:var(--dorado); margin-bottom:12px; font-size:11px; letter-spacing:2px; text-transform:uppercase">Ventaja Diferencial de IFD</h4>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); border-radius:8px">
+            <span style="font-size:18px">✅</span>
+            <span style="font-size:13px; color:rgba(255,255,255,0.85)">Entrega 1–4 días vs. <strong style="color:#f87171">15 días</strong> de la competencia tradicional</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); border-radius:8px">
+            <span style="font-size:18px">✅</span>
+            <span style="font-size:13px; color:rgba(255,255,255,0.85)">Lámina más gruesa que la competencia directa</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); border-radius:8px">
+            <span style="font-size:18px">✅</span>
+            <span style="font-size:13px; color:rgba(255,255,255,0.85)">Medidas especiales en el mismo tiempo que estándar</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); border-radius:8px">
+            <span style="font-size:18px">✅</span>
+            <span style="font-size:13px; color:rgba(255,255,255,0.85)">Atención directa con la dueña del negocio</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); border-radius:8px">
+            <span style="font-size:18px">✅</span>
+            <span style="font-size:13px; color:rgba(255,255,255,0.85)">Fichas técnicas certificadas disponibles (JIS G 3141)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card dark">
+      <h4 style="color:var(--dorado); margin-bottom:8px; font-size:12px; text-transform:uppercase; letter-spacing:1px">Clientes Destacados Actuales</h4>
+      <div style="display:flex; gap:12px; flex-wrap:wrap">
+        <div style="text-align:center; padding:8px 16px; background:rgba(184,149,63,0.1); border:1px solid rgba(184,149,63,0.3); border-radius:8px"><div style="font-size:12px; font-weight:600; color:var(--blanco)">DIS Construcciones</div><div class="tag green" style="font-size:10px">ALTO</div></div>
+        <div style="text-align:center; padding:8px 16px; background:rgba(184,149,63,0.1); border:1px solid rgba(184,149,63,0.3); border-radius:8px"><div style="font-size:12px; font-weight:600; color:var(--blanco)">GC Ingeniería</div><div class="tag blue" style="font-size:10px">ESTRATÉGICO</div></div>
+        <div style="text-align:center; padding:8px 16px; background:rgba(184,149,63,0.1); border:1px solid rgba(184,149,63,0.3); border-radius:8px"><div style="font-size:12px; font-weight:600; color:var(--blanco)">Aldetal</div><div class="tag" style="font-size:10px">MEDIO</div></div>
+        <div style="text-align:center; padding:8px 16px; background:rgba(184,149,63,0.1); border:1px solid rgba(184,149,63,0.3); border-radius:8px"><div style="font-size:12px; font-weight:600; color:var(--blanco)">Ferreterías Bogotá</div><div class="tag" style="font-size:10px">RED EN CRECIMIENTO</div></div>
+        <div style="text-align:center; padding:8px 16px; background:rgba(184,149,63,0.1); border:1px solid rgba(184,149,63,0.3); border-radius:8px"><div style="font-size:12px; font-weight:600; color:var(--blanco)">Técnicos Independientes</div><div class="tag" style="font-size:10px">RECURRENTE</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 9: COMPETENCIA DIRECTA ===================== -->
+<div class="slide slide-dark" id="s9">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content scroll-content">
+    <div class="badge blue">Módulo 02 · Estudio Avanzado</div>
+    <h2 style="color:var(--blanco)">Competencia Directa</h2>
+    <div class="gold-line"></div>
+    <div class="grid-2" style="gap:20px">
+      <div class="comp-card">
+        <div><span class="comp-type comp-directa">DIRECTA · ALTO IMPACTO</span></div>
+        <h3 style="color:var(--blanco); margin-bottom:4px; font-size:20px">Cajas Metálicas Modever</h3>
+        <p style="color:var(--gris-acero); font-size:12px; margin-bottom:12px">E.M. S.A.S. · Fundada 1981 · ~67 empleados · Cra 18 Bis #60G-92 Sur, Bogotá</p>
+        <p style="color:rgba(255,255,255,0.75); font-size:12px; margin-bottom:12px">El competidor de mayor envergadura. 44 años de trayectoria, certificación RETIE, presencia digital activa y catálogo diversificado (gas, energía, agua, telecom). <strong style="color:var(--dorado-claro)">Su tamaño implica menor agilidad para pedidos urgentes</strong> — exactamente la brecha que IFD explota.</p>
+        <div class="foda-grid">
+          <div class="foda-item foda-f"><div class="foda-label" style="color:#4ade80">Fortalezas</div><p style="font-size:11px;color:rgba(255,255,255,0.7)">44 años, RETIE, 2 puntos venta, digital activo</p></div>
+          <div class="foda-item foda-d"><div class="foda-label" style="color:#f87171">Debilidades</div><p style="font-size:11px;color:rgba(255,255,255,0.7)">Mayor burocracia, menos personalizado, precios más altos</p></div>
+        </div>
+      </div>
+      <div class="comp-card">
+        <div><span class="comp-type comp-directa">DIRECTA · ALTO EN PRECIO</span></div>
+        <h3 style="color:var(--blanco); margin-bottom:4px; font-size:20px">Metal Cajas</h3>
+        <p style="color:var(--gris-acero); font-size:12px; margin-bottom:12px">Bogotá zona sur · Pequeña escala · Sin presencia digital</p>
+        <p style="color:rgba(255,255,255,0.75); font-size:12px; margin-bottom:12px">Competidor más cercano geográficamente. Su única ventaja es el precio (~$35K vs ~$42K de IFD). <strong style="color:var(--dorado-claro)">Sin presencia digital, sin certificaciones, sin capacidad de escalar.</strong> Riesgo principal: erosión de precio en clientes sensibles al costo.</p>
+        <div class="foda-grid">
+          <div class="foda-item foda-f"><div class="foda-label" style="color:#4ade80">Fortalezas</div><p style="font-size:11px;color:rgba(255,255,255,0.7)">Precio más bajo, conocimiento local, bajos costos</p></div>
+          <div class="foda-item foda-d"><div class="foda-label" style="color:#f87171">Debilidades</div><p style="font-size:11px;color:rgba(255,255,255,0.7)">Nula presencia digital, sin marca, posible calidad inferior</p></div>
+        </div>
+        <div style="margin-top:12px; padding:8px 12px; background:rgba(184,149,63,0.1); border-radius:6px; font-size:12px; color:var(--dorado-claro)">💡 La respuesta: demostrar que la diferencia de precio se justifica con calidad certificada y velocidad de entrega.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 10: COMPETENCIA INDIRECTA ===================== -->
+<div class="slide slide-dark" id="s10">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content scroll-content">
+    <div class="badge blue">Módulo 02 · Estudio Avanzado</div>
+    <h2 style="color:var(--blanco)">Competencia Indirecta &amp; Internacional</h2>
+    <div class="gold-line"></div>
+    <div class="grid-2" style="gap:16px; margin-bottom:16px">
+      <div class="comp-card">
+        <div><span class="comp-type comp-indirecta">INDIRECTA · MEDIO-ALTO</span></div>
+        <h3 style="color:var(--blanco); font-size:18px; margin-bottom:4px">Maderplast S.A.</h3>
+        <p style="color:var(--gris-acero); font-size:12px; margin-bottom:8px">Plástico industrial · 40+ años · Envíos nacionales · Certificado EAAB</p>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">Líder en nichos plásticos. Captura clientes que buscan "sin corrosión". <strong style="color:var(--dorado-claro)">IFD debe posicionar: metal obligatorio en normas Banti, mayor robustez.</strong></p>
+      </div>
+      <div class="comp-card">
+        <div><span class="comp-type comp-indirecta">INDIRECTA · MEDIO</span></div>
+        <h3 style="color:var(--blanco); font-size:18px; margin-bottom:4px">J.H.A. Supply SAS</h3>
+        <p style="color:var(--gris-acero); font-size:12px; margin-bottom:8px">Distribuidor digital-first · Fundado 2020 · E-commerce con PSE/Nequi</p>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px">No fabrica — distribuye con tienda online. <strong style="color:var(--dorado-claro)">Oportunidad: convertirlos en distribuidor de IFD.</strong> Demuestra que la venta online de cajas funciona en Colombia.</p>
+      </div>
+    </div>
+    <div class="card dark">
+      <h4 style="color:var(--dorado); font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:12px">Mapa de Posicionamiento</h4>
+      <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; text-align:center">
+        <div></div>
+        <div style="font-size:11px; color:var(--gris-acero); padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.1)">Velocidad</div>
+        <div style="font-size:11px; color:var(--gris-acero); padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.1)">Precio</div>
+        <div style="font-size:11px; color:var(--gris-acero); padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.1)">Calidad</div>
+        <div style="font-size:11px; color:var(--gris-acero); padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.1)">Digital</div>
+        <div style="font-size:12px; font-weight:600; color:var(--dorado-claro); padding:6px 0">IFD ⭐</div>
+        <div style="color:#4ade80; font-size:18px">●●●●●</div>
+        <div style="color:#fbbf24; font-size:18px">●●●●○</div>
+        <div style="color:#4ade80; font-size:18px">●●●●●</div>
+        <div style="color:#f87171; font-size:18px">●○○○○</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.7); padding:6px 0">Modever</div>
+        <div style="color:#fbbf24; font-size:18px">●●○○○</div>
+        <div style="color:#f87171; font-size:18px">●●○○○</div>
+        <div style="color:#4ade80; font-size:18px">●●●●○</div>
+        <div style="color:#4ade80; font-size:18px">●●●●○</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.7); padding:6px 0">Metal Cajas</div>
+        <div style="color:#fbbf24; font-size:18px">●●●○○</div>
+        <div style="color:#4ade80; font-size:18px">●●●●●</div>
+        <div style="color:#fbbf24; font-size:18px">●●●○○</div>
+        <div style="color:#f87171; font-size:18px">○○○○○</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 11: AVATARES OVERVIEW ===================== -->
+<div class="slide slide-dark" id="s11">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge outline">Módulo 03 · Avatares</div>
+    <h2 style="color:var(--blanco)">Los 4 Avatares de Cliente</h2>
+    <div class="gold-line"></div>
+    <p style="color:var(--gris-acero); margin-bottom:24px; font-size:13px">Industrias Fernández D. atiende cuatro perfiles con necesidades, lenguajes y procesos de compra radicalmente distintos.</p>
+    <div class="grid-4">
+      <div class="avatar-card">
+        <div class="avatar-label">A1</div>
+        <div class="avatar-letter">C</div>
+        <h3 style="color:var(--blanco); font-size:18px; margin-bottom:4px">Técnico Independiente</h3>
+        <p style="color:var(--dorado-claro); font-size:12px; font-style:italic; margin-bottom:12px">"El instalador informal"</p>
+        <div style="display:flex; gap:8px; flex-direction:column; font-size:12px">
+          <div><span style="color:var(--gris-acero)">Ticket:</span> <span style="color:var(--blanco); font-weight:600">$40K–$150K</span></div>
+          <div><span style="color:var(--gris-acero)">Compra:</span> <span style="color:var(--blanco)">1–3 uds/visita</span></div>
+          <div><span style="color:var(--gris-acero)">Frecuencia:</span> <span style="color:var(--blanco)">Alta</span></div>
+          <div><span style="color:var(--gris-acero)">Espera máx:</span> <span style="color:var(--blanco)">1–2 días</span></div>
+        </div>
+      </div>
+      <div class="avatar-card">
+        <div class="avatar-label">A2</div>
+        <div class="avatar-letter">H</div>
+        <h3 style="color:var(--blanco); font-size:18px; margin-bottom:4px">Ferretería / Distribuidor</h3>
+        <p style="color:var(--dorado-claro); font-size:12px; font-style:italic; margin-bottom:12px">"El mayorista local"</p>
+        <div style="display:flex; gap:8px; flex-direction:column; font-size:12px">
+          <div><span style="color:var(--gris-acero)">Ticket:</span> <span style="color:var(--blanco); font-weight:600">$300K–$2.5M</span></div>
+          <div><span style="color:var(--gris-acero)">Compra:</span> <span style="color:var(--blanco)">3–5 uds/medida</span></div>
+          <div><span style="color:var(--gris-acero)">Frecuencia:</span> <span style="color:var(--blanco)">Media-Alta</span></div>
+          <div><span style="color:var(--gris-acero)">Entrega:</span> <span style="color:var(--blanco)">A domicilio</span></div>
+        </div>
+      </div>
+      <div class="avatar-card">
+        <div class="avatar-label">A3</div>
+        <div class="avatar-letter">R</div>
+        <h3 style="color:var(--blanco); font-size:18px; margin-bottom:4px">Firma Instaladora</h3>
+        <p style="color:var(--dorado-claro); font-size:12px; font-style:italic; margin-bottom:12px">"El contratista certificado"</p>
+        <div style="display:flex; gap:8px; flex-direction:column; font-size:12px">
+          <div><span style="color:var(--gris-acero)">Ticket:</span> <span style="color:var(--blanco); font-weight:600">Variable (obra)</span></div>
+          <div><span style="color:var(--gris-acero)">Mercado:</span> <span style="color:var(--blanco)">250 firmas</span></div>
+          <div><span style="color:var(--gris-acero)">Frecuencia:</span> <span style="color:var(--blanco)">Programada</span></div>
+          <div><span style="color:var(--gris-acero)">Plazo máx:</span> <span style="color:var(--blanco)">1–4 días</span></div>
+        </div>
+      </div>
+      <div class="avatar-card">
+        <div class="avatar-label">A4</div>
+        <div class="avatar-letter">D</div>
+        <h3 style="color:var(--blanco); font-size:18px; margin-bottom:4px">Gran Contratista</h3>
+        <p style="color:var(--dorado-claro); font-size:12px; font-style:italic; margin-bottom:12px">"El cliente de alto volumen"</p>
+        <div style="display:flex; gap:8px; flex-direction:column; font-size:12px">
+          <div><span style="color:var(--gris-acero)">Ticket:</span> <span style="color:var(--blanco); font-weight:600">Alto valor</span></div>
+          <div><span style="color:var(--gris-acero)">Pico ventas:</span> <span style="color:var(--blanco)">Hasta 70%</span></div>
+          <div><span style="color:var(--gris-acero)">Proceso:</span> <span style="color:var(--blanco)">Formal</span></div>
+          <div><span style="color:var(--gris-acero)">Referente:</span> <span style="color:var(--blanco)">DIS Construcciones</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 12: AVATAR A1 ===================== -->
+<div class="slide slide-dark" id="s12">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge outline">A1 · El instalador informal</div>
+    <h2 style="color:var(--blanco)">Técnico Independiente de Gas</h2>
+    <div class="gold-line"></div>
+    <div class="grid-2">
+      <div>
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="stat-box"><div class="stat-number" style="font-size:22px">$40K–150K</div><div class="stat-label">Ticket por visita</div></div>
+          <div class="stat-box"><div class="stat-number" style="font-size:28px">1–3</div><div class="stat-label">Uds. por compra</div></div>
+          <div class="stat-box"><div class="stat-number" style="font-size:28px">Alta</div><div class="stat-label">Frecuencia</div></div>
+          <div class="stat-box"><div class="stat-number" style="font-size:22px">1–2d</div><div class="stat-label">Espera máx.</div></div>
+        </div>
+        <div class="card dark" style="margin-bottom:12px">
+          <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:8px">PERFIL</h4>
+          <p style="font-size:13px; color:rgba(255,255,255,0.8)">Carlos / Jhon — trabaja solo o con ayudante. 30–55 años. Zona: Kennedy, Bosa, Soacha, Engativá. Ingreso: $1.5M–$4M/mes según temporada. <strong style="color:var(--blanco)">WhatsApp es su oficina.</strong></p>
+        </div>
+        <div class="card dark">
+          <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:8px">MENSAJE CENTRAL</h4>
+          <p style="font-size:13px; color:var(--dorado-claro); font-style:italic; line-height:1.7">"Stock siempre listo. Si no está en las 12 medidas estándar, la fabricamos en máximo 2 días y te la llevamos."</p>
+        </div>
+      </div>
+      <div>
+        <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:12px">MOTIVACIONES</h4>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px">
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#4ade80; font-size:16px">✓</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Terminar el trabajo sin interrupciones — cada hora parada es plata perdida</p></div>
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#4ade80; font-size:16px">✓</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Quedar bien con el cliente para generar referidos</p></div>
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#4ade80; font-size:16px">✓</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Proveedor con stock permanente que no lo "deje tirado"</p></div>
+        </div>
+        <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:12px">MIEDOS</h4>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px">
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#f87171; font-size:16px">!</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Llegar donde el cliente sin el material — pierde credibilidad</p></div>
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#f87171; font-size:16px">!</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Que no haya stock y deba cruzar Bogotá a buscar</p></div>
+        </div>
+        <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:8px">CONTENIDO QUE FUNCIONA</h4>
+        <div>
+          <span class="content-chip">Videos TikTok/Reels fabricación</span>
+          <span class="content-chip">Tabla medidas + precio</span>
+          <span class="content-chip">Tips instalación</span>
+          <span class="content-chip">Estados WA: stock disponible</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 13: AVATAR A2 ===================== -->
+<div class="slide slide-dark" id="s13">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge outline">A2 · El mayorista local</div>
+    <h2 style="color:var(--blanco)">Ferretería y Distribuidor</h2>
+    <div class="gold-line"></div>
+    <div class="grid-2">
+      <div>
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="stat-box"><div class="stat-number" style="font-size:18px">$300K–2.5M</div><div class="stat-label">Ticket por pedido</div></div>
+          <div class="stat-box"><div class="stat-number" style="font-size:28px">3–5</div><div class="stat-label">Uds. por medida</div></div>
+          <div class="stat-box"><div class="stat-number" style="font-size:22px">Media–Alta</div><div class="stat-label">Frecuencia</div></div>
+          <div class="stat-box"><div class="stat-number" style="font-size:22px">Dom.</div><div class="stat-label">Entrega esperada</div></div>
+        </div>
+        <div class="card dark" style="margin-bottom:12px">
+          <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:8px">PERFIL</h4>
+          <p style="font-size:13px; color:rgba(255,255,255,0.8)">Don Hernando / Doña Patricia — dueño de ferretería. 40–65 años. Ejemplo real: <strong style="color:var(--blanco)">Aldetal</strong>. Mentalidad: margen, rotación de stock, no perder ventas. Alta lealtad si el proveedor nunca ha fallado.</p>
+        </div>
+        <div class="card dark">
+          <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:8px">MENSAJE CENTRAL</h4>
+          <p style="font-size:13px; color:var(--dorado-claro); font-style:italic; line-height:1.7">"Proveedor directo de fábrica. Precio de mayorista, entrega en camioneta propia a tu ferretería, sin mínimos imposibles."</p>
+        </div>
+      </div>
+      <div>
+        <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:12px">MOTIVACIONES</h4>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px">
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#4ade80; font-size:16px">✓</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Surtido completo para no perder ventas cuando llega un técnico</p></div>
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#4ade80; font-size:16px">✓</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Margen suficiente en cada unidad + entrega a domicilio</p></div>
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#4ade80; font-size:16px">✓</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Relación comercial de largo plazo con proveedor confiable</p></div>
+        </div>
+        <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:12px">MIEDOS</h4>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px">
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#f87171; font-size:16px">!</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Quedar sin stock y perder la venta con cliente habitual</p></div>
+          <div style="display:flex; gap:10px; align-items:flex-start"><span style="color:#f87171; font-size:16px">!</span><p style="font-size:13px; color:rgba(255,255,255,0.8)">Que IFD venda directamente a sus clientes técnicos</p></div>
+        </div>
+        <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; margin-bottom:8px">CONTENIDO QUE FUNCIONA</h4>
+        <div>
+          <span class="content-chip">Catálogo precios por mayor</span>
+          <span class="content-chip">Tabla 12+ medidas</span>
+          <span class="content-chip">Fotos del proceso</span>
+          <span class="content-chip">Visita presencial Claudia</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 14: AVATAR A3 & A4 ===================== -->
+<div class="slide slide-dark" id="s14">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge outline">A3 &amp; A4 · Clientes B2B</div>
+    <h2 style="color:var(--blanco)">Firma Instaladora &amp; Gran Contratista</h2>
+    <div class="gold-line"></div>
+    <div class="grid-2">
+      <!-- A3 -->
+      <div class="avatar-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px">
+          <div><div class="avatar-label">A3 · El contratista certificado</div><h3 style="color:var(--blanco); font-size:20px">Firma Instaladora de Gas</h3><p style="color:var(--dorado-claro); font-size:12px; font-style:italic">Empresa con contrato Banti activo. La obra no puede parar.</p></div>
+        </div>
+        <div class="grid-4" style="margin-bottom:12px; gap:8px">
+          <div class="stat-box" style="padding:10px 8px"><div class="stat-number" style="font-size:20px">250</div><div class="stat-label" style="font-size:9px">Firmas pot.</div></div>
+          <div class="stat-box" style="padding:10px 8px"><div class="stat-number" style="font-size:20px">1–4d</div><div class="stat-label" style="font-size:9px">Plazo máx.</div></div>
+          <div class="stat-box" style="padding:10px 8px"><div class="stat-number" style="font-size:20px">Var.</div><div class="stat-label" style="font-size:9px">Según obra</div></div>
+          <div class="stat-box" style="padding:10px 8px"><div class="stat-number" style="font-size:20px">Prog.</div><div class="stat-label" style="font-size:9px">Frecuencia</div></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-direction:column; margin-bottom:10px">
+          <div style="display:flex; gap:8px"><span style="color:#4ade80">✓</span><p style="font-size:12px; color:rgba(255,255,255,0.8)">No parar obra — cada día de retraso tiene costo económico directo</p></div>
+          <div style="display:flex; gap:8px"><span style="color:#f87171">!</span><p style="font-size:12px; color:rgba(255,255,255,0.8)">Que los materiales no pasen inspección de Gas Natural</p></div>
+        </div>
+        <div style="padding:10px 12px; background:rgba(184,149,63,0.1); border-radius:8px; font-size:12px; color:var(--dorado-claro); font-style:italic">"23 años trabajando con firmas instaladoras. Documentación técnica JIS G 3141. Somos el proveedor que no para su obra."</div>
+      </div>
+      <!-- A4 -->
+      <div class="avatar-card">
+        <div style="margin-bottom:12px">
+          <div class="avatar-label">A4 · El cliente de alto volumen</div>
+          <h3 style="color:var(--blanco); font-size:20px">Gran Contratista / Constructor</h3>
+          <p style="color:var(--dorado-claro); font-size:12px; font-style:italic">Gasifica conjuntos completos. Exige certeza total.</p>
+        </div>
+        <div class="grid-4" style="margin-bottom:12px; gap:8px">
+          <div class="stat-box" style="padding:10px 8px"><div class="stat-number" style="font-size:20px">70%</div><div class="stat-label" style="font-size:9px">Ventas en pico</div></div>
+          <div class="stat-box" style="padding:10px 8px"><div class="stat-number" style="font-size:20px">+24</div><div class="stat-label" style="font-size:9px">Cont./armario</div></div>
+          <div class="stat-box" style="padding:10px 8px"><div class="stat-number" style="font-size:20px">Alto</div><div class="stat-label" style="font-size:9px">Ticket proy.</div></div>
+          <div class="stat-box" style="padding:10px 8px"><div class="stat-number" style="font-size:20px">Form.</div><div class="stat-label" style="font-size:9px">Proceso</div></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-direction:column; margin-bottom:10px">
+          <div style="display:flex; gap:8px"><span style="color:#4ade80">✓</span><p style="font-size:12px; color:rgba(255,255,255,0.8)">Certeza de que el proveedor cumple el volumen total del proyecto</p></div>
+          <div style="display:flex; gap:8px"><span style="color:#f87171">!</span><p style="font-size:12px; color:rgba(255,255,255,0.8)">Que el proveedor no pueda cumplir y la obra se paralice</p></div>
+        </div>
+        <div style="padding:10px 12px; background:rgba(184,149,63,0.1); border-radius:8px; font-size:12px; color:var(--dorado-claro); font-style:italic">"El proveedor al que DIS Construcciones confió sus grandes proyectos. Fabricamos a escala, con documentación técnica completa."</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 15: PILARES DE CONTENIDO ===================== -->
+<div class="slide slide-dark" id="s15">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge" style="background:var(--azul-medio)">Módulo 04 · Narrativas</div>
+    <h2 style="color:var(--blanco)">Mapa de Narrativas &amp; Pilares de Contenido</h2>
+    <div class="gold-line"></div>
+    <div class="grid-3" style="margin-bottom:20px; gap:14px">
+      <div class="pilar-card">
+        <div class="pilar-icon">🏭</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Proceso &amp; Fabricación</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:10px">Mostrar el paso a paso de producción. Genera confianza y demuestra conocimiento técnico.</p>
+        <div><span class="content-chip">Reels planta</span><span class="content-chip">Time-lapse</span><span class="content-chip">Antes/después</span><span class="content-chip">Infografías</span></div>
+      </div>
+      <div class="pilar-card">
+        <div class="pilar-icon">📦</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Catálogo de Productos</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:10px">Presentar visualmente las 12+ medidas, tipos de frente y accesorios disponibles.</p>
+        <div><span class="content-chip">Foto por referencia</span><span class="content-chip">¿Cuál nicho necesito?</span><span class="content-chip">Tabla medidas</span></div>
+      </div>
+      <div class="pilar-card">
+        <div class="pilar-icon">📚</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Educación &amp; Normativa</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:10px">Educar al técnico, ferretero e instalador sobre normativas y buenas prácticas.</p>
+        <div><span class="content-chip">¿Por qué electrostática?</span><span class="content-chip">Normas ventilación</span><span class="content-chip">Calibres de lámina</span></div>
+      </div>
+      <div class="pilar-card">
+        <div class="pilar-icon">🏆</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Casos de Éxito &amp; Clientes</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:10px">Proyectos realizados, testimonios y alianzas con clientes grandes.</p>
+        <div><span class="content-chip">Reseñas clientes</span><span class="content-chip">Proyecto del mes</span><span class="content-chip">23 años en el sector</span></div>
+      </div>
+      <div class="pilar-card">
+        <div class="pilar-icon">💡</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Tips Rápidos</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:10px">Contenido corto y viral orientado al técnico instalador.</p>
+        <div><span class="content-chip">3 errores al elegir caja</span><span class="content-chip">Instalar en 5 pasos</span><span class="content-chip">Tips seguridad gas</span></div>
+      </div>
+      <div class="pilar-card" style="background:rgba(30,58,95,0.8)">
+        <div class="pilar-icon">🎯</div>
+        <h4 style="color:var(--dorado-claro); margin-bottom:6px">Objetivo General</h4>
+        <p style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:8px">Posicionar IFD como el referente más confiable y técnico del mercado de cajas para gas en Bogotá.</p>
+        <div style="display:flex; flex-direction:column; gap:4px">
+          <div style="font-size:11px; color:var(--dorado-claro)">→ Generar confianza y autoridad</div>
+          <div style="font-size:11px; color:var(--dorado-claro)">→ Atraer nuevos clientes digitales</div>
+          <div style="font-size:11px; color:var(--dorado-claro)">→ Migrar a canales corporativos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 16: CANALES ===================== -->
+<div class="slide slide-dark" id="s16">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge" style="background:var(--azul-medio)">Módulo 04 · Canales</div>
+    <h2 style="color:var(--blanco)">Canales Recomendados &amp; Estrategia Digital</h2>
+    <div class="gold-line"></div>
+    <div style="margin-bottom:24px">
+      <div class="ch-row ch-head"><div>Canal</div><div>Audiencia Objetivo</div><div>Tipo de Contenido</div><div>Frecuencia</div></div>
+      <div class="ch-row"><div style="font-weight:600; color:var(--dorado-claro)">📱 WhatsApp Business</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Clientes actuales</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Catálogo, cotizaciones, estados</div><div><span class="tag" style="font-size:10px">Diaria</span></div></div>
+      <div class="ch-row"><div style="font-weight:600; color:var(--dorado-claro)">📸 Instagram</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Técnicos, ferreterías, constructores</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Reels proceso, fotos, carruseles</div><div><span class="tag" style="font-size:10px">4–5x/sem</span></div></div>
+      <div class="ch-row"><div style="font-weight:600; color:var(--dorado-claro)">👍 Facebook</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Ferreterías, instaladores senior</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Posts educativos, casos de éxito</div><div><span class="tag" style="font-size:10px">3x/sem</span></div></div>
+      <div class="ch-row"><div style="font-weight:600; color:var(--dorado-claro)">🎵 TikTok</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Técnicos independientes</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Videos fabricación, tips instalación</div><div><span class="tag" style="font-size:10px">3x/sem</span></div></div>
+      <div class="ch-row"><div style="font-weight:600; color:var(--dorado-claro)">🌐 Página Web</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Todos los perfiles</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Catálogo completo, cotización online</div><div><span class="tag" style="font-size:10px">Mensual</span></div></div>
+      <div class="ch-row"><div style="font-weight:600; color:var(--dorado-claro)">📍 Google Business</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Búsquedas locales "cajas gas Bogotá"</div><div style="font-size:12px; color:rgba(255,255,255,0.75)">Fotos, reseñas, horarios</div><div><span class="tag" style="font-size:10px">Semanal</span></div></div>
+    </div>
+    <div class="card dark">
+      <h4 style="color:var(--dorado); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px">Plan de Migración de Canales</h4>
+      <div class="grid-3" style="gap:10px">
+        <div style="font-size:12px; color:rgba(255,255,255,0.8)"><strong style="color:var(--dorado-claro)">1.</strong> Optimizar WhatsApp Business con catálogo, precios de referencia, saludo automático y link a web.</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.8)"><strong style="color:var(--dorado-claro)">2.</strong> Migrar clientes del personal al oficial. Mensaje tipo: <em>"Ya solo atendemos por la línea oficial."</em></div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.8)"><strong style="color:var(--dorado-claro)">3.</strong> Activar Instagram/Facebook + crear página web con formulario de cotización directo a WhatsApp.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 17: PRÓXIMOS PASOS ===================== -->
+<div class="slide slide-dark" id="s17">
+  <div class="mesh-bg"></div>
+  <img src="2.png" class="slide-logo" alt="Logo">
+  <div class="slide-content">
+    <div class="badge" style="background:var(--azul-medio)">Próximos Pasos</div>
+    <h2 style="color:var(--blanco)">Compromisos &amp; Action Items</h2>
+    <div class="gold-line"></div>
+    <div class="grid-2">
+      <div>
+        <h4 style="color:var(--dorado); font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:14px">Compromisos de Claudia (IFD)</h4>
+        <div style="display:flex; flex-direction:column; gap:10px">
+          <div class="step-card"><span class="step-tag tag-urgente">URGENTE</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">Manual de marca:</strong> Enviar archivos de logo, colores y tipografías.</p></div>
+          <div class="step-card"><span class="step-tag tag-urgente">URGENTE</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">Fichas técnicas:</strong> Compartir ficha del material cold-rolled JIS G 3141.</p></div>
+          <div class="step-card"><span class="step-tag tag-pendiente">PENDIENTE</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">Video de la planta:</strong> Ya grabado — pendiente enviar a JD Vision.</p></div>
+          <div class="step-card"><span class="step-tag tag-pendiente">PENDIENTE</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">Fotos con frente en malla:</strong> Nichos para el catálogo digital.</p></div>
+          <div class="step-card"><span class="step-tag tag-pendiente">PENDIENTE</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">Carpeta Drive:</strong> Crear/compartir con logo, fotos y fichas técnicas.</p></div>
+        </div>
+      </div>
+      <div>
+        <h4 style="color:var(--dorado); font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:14px">Compromisos de JD Vision</h4>
+        <div style="display:flex; flex-direction:column; gap:10px">
+          <div class="step-card"><span class="step-tag tag-programar">PROGRAMAR</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">Visita a la fábrica:</strong> Fotos profesionales y videos del proceso de fabricación.</p></div>
+          <div class="step-card"><span class="step-tag tag-visita">EN VISITA</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">WhatsApp Business:</strong> Configurar catálogo, mensaje automático y link a redes.</p></div>
+          <div class="step-card"><span class="step-tag tag-curso">EN CURSO</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">Desarrollo de página web:</strong> Arquitectura y copywriting. Avances semanales.</p></div>
+          <div class="step-card"><span class="step-tag tag-visita">EN VISITA</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">Sesión fotográfica:</strong> Productos terminados + proceso. Para web y redes.</p></div>
+          <div class="step-card"><span class="step-tag tag-curso">EN CURSO</span><p style="font-size:13px; color:rgba(255,255,255,0.85)"><strong style="color:var(--blanco)">Animaciones e infografías:</strong> Proceso de fabricación con IA.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 18: CIERRE ===================== -->
+<div class="slide" id="s_cierre">
+  <div class="mesh-bg"></div>
+  <img src="1.png" style="width:120px; margin-bottom:24px; filter:drop-shadow(0 8px 32px rgba(184,149,63,0.3))" alt="Logo">
+  <div class="badge" style="margin-bottom:16px">¡Muchas Gracias, Claudia!</div>
+  <h2 style="color:var(--blanco); font-size:clamp(28px,4vw,48px); margin-bottom:8px">Juntos construiremos la</h2>
+  <h1 style="color:var(--dorado); font-size:clamp(36px,5.5vw,64px); margin-bottom:24px">presencia digital que<br>Industrias Fernández D.<br>merece</h1>
+  <div class="gold-line center"></div>
+  <div style="display:flex; gap:32px; margin-top:16px; flex-wrap:wrap; justify-content:center">
+    <div style="text-align:center">
+      <div style="color:var(--gris-acero); font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:4px">WhatsApp</div>
+      <div style="color:var(--blanco); font-size:14px">322 675 2057 · 313 400 4306</div>
+    </div>
+    <div style="text-align:center">
+      <div style="color:var(--gris-acero); font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:4px">Email</div>
+      <div style="color:var(--blanco); font-size:14px">industriasfernandezd@gmail.com</div>
+    </div>
+    <div style="text-align:center">
+      <div style="color:var(--gris-acero); font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:4px">Dirección</div>
+      <div style="color:var(--blanco); font-size:14px">Cra 78 N° 48A–32 Sur, Kennedy, Bogotá</div>
+    </div>
+  </div>
+  <p style="color:var(--gris-acero); font-size:12px; margin-top:32px">Elaborado por JD Vision Agency · Mayo 2026 · Documento Confidencial</p>
+  <div style="position:absolute; bottom:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--dorado),var(--dorado-claro),var(--dorado))"></div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- NAVIGATION -->
+<div class="nav">
+  <button id="btnPrev" onclick="navigate(-1)" disabled>&#8592;</button>
+  <div class="slide-counter" id="counter">1 / 18</div>
+  <button id="btnNext" onclick="navigate(1)">&#8594;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  function navigate(dir) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(total - 1, current + dir));
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+    document.getElementById('btnPrev').disabled = current === 0;
+    document.getElementById('btnNext').disabled = current === total - 1;
+    document.getElementById('progress').style.width = ((current + 1) / total * 100) + '%';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+  });
+
+  // Touch support
+  let touchX = 0;
+  document.addEventListener('touchstart', e => touchX = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const diff = touchX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+  });
+
+  // Init progress
+  document.getElementById('progress').style.width = (1 / total * 100) + '%';
+</script>
+</body>
+</html>
